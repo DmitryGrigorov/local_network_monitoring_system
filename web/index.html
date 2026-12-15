@@ -175,6 +175,9 @@
       <button id="rtsRun" class="mini" title="Обновить"><span class="spin"></span><span class="lbl">⟳</span></button>
     </div>
     <p class="hint">Одна строка на секцию: узел сейчас, задержка, живые пути и трафик за месяц. Клик по заголовку — сортировка, по строке — узлы и сайты.</p>
+    <details class="howto" id="rtNeeds"><summary>Какой нужен роутер</summary>
+      <p class="hint"><b>OpenWrt с установленным ZeroBlock.</b> ZeroBlock раскладывает трафик по секциям маршрутизации через sing-box, а Bjorn читает, что из этого получилось: какое устройство, на какой сайт, через какую секцию и узел, сколько байт. Так это система мониторинга трафика по маршрутам роутера: видно и куда ходят устройства, и каким путём.</p>
+      <p class="hint">Что нужно: SSH-вход по ключу этого ПК и Clash API sing-box на 127.0.0.1:9090 — без них вкладка пуста. По желанию: nlbwmon (трафик напрямую), urllogger (сайты по устройствам), утилиты отчётов zb-* (защита роутера, маячки, трафик секций за месяц). Чего нет на роутере, то блок честно покажет как «нет». Bjorn только читает и на роутере ничего не меняет.</p></details>
     <div id="rtsTotal" class="rtstotal"></div>
     <div id="routes" class="trs"></div>
   </section>
@@ -335,7 +338,7 @@
 
       <div class="setbox">
         <h3>Защита роутера</h3>
-        <p class="hint">Вход на роутер — по SSH-ключу этого ПК, только чтение. Пароль не нужен.</p>
+        <p class="hint">Нужен роутер на OpenWrt с ZeroBlock. Вход — по SSH-ключу этого ПК, только чтение. Пароль не нужен.</p>
         <label class="chk"><input type="checkbox" id="rtOn"> читать роутер</label>
         <label>Адрес роутера <input id="rtHost" autocomplete="off" placeholder="пусто — шлюз текущей сети"></label>
         <label>Пользователь <input id="rtUser" autocomplete="off" placeholder="root"></label>
