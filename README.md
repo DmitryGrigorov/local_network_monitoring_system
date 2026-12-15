@@ -85,8 +85,7 @@
 
 # Technical reference
 
-> Formerly **PC-Bjorn**. The repository and folder keep the old name (`pc_bjorn`, `bjorn.py`,
-> `data/bjorn.db`); **Bjorn** is still the name of the Viking who lives inside and does the rounds.
+> Formerly **PC-Bjorn**. Some files keep the old name (`bjorn.py`, `data/bjorn.db`); **Bjorn** is still the name of the Viking who lives inside and does the rounds.
 
 A monitor for **your own home network**: which device talks to which server, how regularly, how much
 it sends, and how suspicious that looks — plus the Wi‑Fi survey, device inventory and night watch it
@@ -179,8 +178,8 @@ alerts you switch on yourself.
 **macOS:**
 
 ```bash
-git clone https://github.com/DmitryGrigorov/pc_bjorn.git
-cd pc_bjorn
+git clone https://github.com/DmitryGrigorov/local_network_monitoring_system.git
+cd local_network_monitoring_system
 ./run.sh            # first run creates .venv and installs dependencies there
 ```
 
@@ -243,7 +242,7 @@ own page.
 ## Project layout
 
 ```
-pc_bjorn/
+local_network_monitoring_system/
 ├─ bjorn.py            # launcher (opens the browser, runs the server)
 ├─ run.bat             # one‑click start for Windows
 ├─ run.sh              # start for macOS / Linux (own .venv)
