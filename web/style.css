@@ -285,7 +285,6 @@ button.mini{padding:4px 10px;font-size:14px}
   animation:popin .55s cubic-bezier(.2,1.4,.4,1) both;overflow:hidden;position:relative}
 .pop.out{animation:popout .4s ease-in forwards}
 .pop.t-bronze{--c:var(--bronze)} .pop.t-silver{--c:var(--silver)} .pop.t-legend{--c:var(--legend)} .pop.t-secret{--c:var(--secret)}
-.pop::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.18) 50%,transparent 65%);animation:sweep 1.4s .3s both}
 .pop .pm{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:30px;border:2px solid var(--c);
   background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 35%,#0e110b),#0b0d08);animation:flip .9s .15s both}
 @keyframes flip{from{transform:rotateY(180deg) scale(.4)}to{transform:none}}
@@ -306,8 +305,7 @@ button.mini{padding:4px 10px;font-size:14px}
 @keyframes rise{from{transform:translateY(40px) scale(.85);opacity:0}}
 .rays{position:absolute;left:50%;top:120px;width:900px;height:900px;margin:-450px 0 0 -450px;z-index:0;opacity:.25;
   background:repeating-conic-gradient(from 0deg,rgba(240,199,94,.55) 0 6deg,transparent 6deg 18deg);
-  -webkit-mask:radial-gradient(circle,#000 10%,transparent 60%);mask:radial-gradient(circle,#000 10%,transparent 60%);animation:spinr 30s linear infinite}
-@keyframes spinr{to{transform:rotate(360deg)}}
+  -webkit-mask:radial-gradient(circle,#000 10%,transparent 60%);mask:radial-gradient(circle,#000 10%,transparent 60%)}
 .cer-box>*:not(.rays){position:relative;z-index:1}
 .cer-kicker{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
 .cer-rune{font-size:110px;line-height:1.1;color:var(--gold);text-shadow:0 0 40px rgba(240,199,94,.9);animation:runein 1.1s .2s cubic-bezier(.2,1.5,.4,1) both}
@@ -731,6 +729,8 @@ table.sortable th[data-arrow]:not([data-arrow=""])::after{content:" " attr(data-
 .trnum .good{color:var(--green)} .trnum .warn{color:var(--amber)} .trnum .bad{color:var(--red)}
 .trnum b{color:var(--ink)}
 @media (max-width:900px){ .rth{grid-template-columns:1fr 1fr} }
+/* phone: the sortable column heads become one wrapping row of «sort by» buttons instead of a broken grid */
+@media (max-width:900px){ .trh.trhead{display:flex;flex-wrap:wrap;gap:6px 14px;padding:4px 12px 8px} .trh.trhead>i{display:none} }
 .trr.trtop{grid-template-columns:minmax(200px,3fr) 110px 90px 90px}
 
 /* ---- слежка ---- */

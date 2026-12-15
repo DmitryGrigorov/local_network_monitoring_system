@@ -1,5 +1,7 @@
 # User guide
 
+**English** | [Русский](USER_GUIDE.ru.md)
+
 Network Monitoring System monitors traffic by the routes of your home router. An OpenWrt router with
 ZeroBlock sends traffic through routing sections; the app on your computer reads the result — which
 device, which server, which section and node, how many bytes — and from that finds tracking, beacons,

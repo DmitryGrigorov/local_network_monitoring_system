@@ -1,5 +1,7 @@
 # Network Monitoring System
 
+**English** | [Русский](README.ru.md)
+
 Network Monitoring System shows which device in your home talks to which server, how often, how much
 it sends, and through which route of your router. It is a traffic monitor built on the routes of an
 **OpenWrt router with ZeroBlock**: ZeroBlock sends traffic through routing sections, and this app reads
