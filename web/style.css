@@ -617,7 +617,10 @@ button.ghost.ok:hover{color:var(--amber);border-color:var(--amber)}
 
 /* ---- «Что происходило» наверху, трафик по устройствам, список значков, размер текста ---- */
 .gridtop{padding-bottom:0}
-.zoomer{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);margin-left:auto}
+.zoomer{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
+.langsw{display:flex;margin-left:auto;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.langsw button{padding:5px 9px;font-size:12px;border:0;border-radius:0;background:none;color:var(--dim)}
+.langsw button.on{background:var(--panel2,#1a1f14);color:var(--amber);font-weight:700}
 .zoomer button{padding:5px 9px;font-size:12px;border-radius:7px}
 .zoomer span{min-width:42px;text-align:center}
 .htools{margin:0 0 10px;justify-content:flex-start;gap:8px;flex-wrap:wrap}

@@ -10,8 +10,9 @@ unknown devices and breakages, and tells you about them.
 Everything the app learns is stored only on this computer, in the `data/` folder. The page is served
 only to this computer (`127.0.0.1`). The app changes nothing on the router.
 
-The interface is in Russian. Below, each button or tab is given by its Russian label with a
-translation, so you can find it on screen.
+The interface is in English and Russian (switch **RU** / **EN** in the header). Below, buttons and tabs
+are named as they appear in the English interface. Telegram messages, the text log file and CSV exports
+are written in Russian for now.
 
 > Use it only on your own network and your own devices.
 
@@ -30,7 +31,7 @@ Optional, for the full picture:
 
 | Install on the router | What it adds |
 |---|---|
-| `nlbwmon` | traffic that bypasses the routes ("напрямую", direct) |
+| `nlbwmon` | traffic that bypasses the routes ("direct") |
 | `urllogger` | sites and visits per device |
 | conntrack byte accounting (`net.netfilter.nf_conntrack_acct=1`) | bytes up and down per connection |
 | the `zb-*` report tools (`zb-lansec`, `zb-beacons`, `zb-traffic`, `zb-urls`, `zb-report`, `zb-delay`, `zb-tgcmd`) | the router's security report, beacons, monthly section traffic, reports sent by the router's Telegram bot |
@@ -88,23 +89,23 @@ The browser opens <http://127.0.0.1:8200> by itself.
    ```
 
    Use your router's address. If you get in without a password, you are done.
-4. In the app: **Настройки → Защита роутера** (Settings → Router protection) → tick «читать роутер»
-   (read the router), enter the address and user → «Сохранить» (Save) → «Проверить связь» (Test).
-5. Open the **Роутер** (Router) tab: the table of routing sections appears.
+4. In the app: **Settings → Router protection** → tick "read the router", enter the address and
+   user → "Save" → "Test connection".
+5. Open the **Router** tab: the table of routing sections appears.
 
 The app logs in only to private addresses of the home network and runs a fixed set of read commands.
-The one action on the router is the «в Telegram» button next to a report: it asks the router's bot to
+The one action on the router is the "to Telegram" button next to a report: it asks the router's bot to
 send that report. The router's settings are never changed.
 
 ---
 
 ## 4. The first ten minutes
 
-1. **Настройки → Роутер и Wi-Fi** (Settings → Router and Wi-Fi): name the network ("Home") and enter
+1. **Settings → Router and Wi‑Fi**: name the network ("Home") and enter
    your Wi-Fi name. The night watch uses it to check encryption and look-alikes.
-2. **Устройства и трафик** (Devices and traffic): press «Пересканировать всё» (Rescan everything). Name
-   your devices («имя») and mark them as own («своё»). Anything left unmarked counts as unknown.
-3. **Настройки → Telegram** (optional): bot token and chat id → «Проверить» (Test). Alerts and the
+2. **Devices and traffic**: press "Rescan everything". Name your devices ("name") and mark
+   them as own ("own"). Anything left unmarked counts as unknown.
+3. **Settings → Telegram** (optional): bot token and chat id → "Check". Alerts and the
    morning summary then reach your phone.
 4. Leave the app running. Surveillance analysis needs records over time: a few hours at least, a day is
    better.
@@ -113,65 +114,65 @@ send that report. The router's settings are never changed.
 
 ## 5. The tabs
 
-### Обзор (Overview)
+### Overview
 
-The main screen. **«Что происходило»** (What happened) lists open problems with the time each was found,
+The main screen. **"What happened"** lists open problems with the time each was found,
 and those closed in the period. Red is a failure, yellow a warning, blue information. Clicking a row
 opens the details. Below are a short summary and the finds of the last 24 hours.
 
-### Дозор (Night watch)
+### Night watch
 
 Every 5 minutes the watch checks the internet and DNS, the router (sing-box, nft rules, memory, storage,
 ZeroBlock config size, errors in the log), routing sections, devices, Wi-Fi and this PC. Groups with
 problems are open, the rest are folded. A message goes out only after two failures in a row and only
 about changes: "broke" and "recovered after N".
 
-«Проверить сейчас» (Check now) runs a round at once. While the watch is on, the computer does not go to
+"Check now" runs a round at once. While the watch is on, the computer does not go to
 sleep. A laptop with its lid closed still sleeps.
 
-### Устройства и трафик (Devices and traffic)
+### Devices and traffic
 
 - **Devices** — every device: name, type, address, MAC, online, own, open ports. "Random MAC" marks
-  phones that change their address; after a change they look new. The «порты» (ports) button checks
+  phones that change their address; after a change they look new. The "ports" button checks
   about 30 well-known ports of that device.
-- **«Слежка: что и куда уходит»** (Surveillance: what leaves and where to) — the main tool. Each row is a
+- **"Surveillance: what leaves and where to"** — the main tool. Each row is a
   "device → server" pair with a score from 0 to 100, the rhythm, bytes up and down and a guess at what is
-  sent. The «подозрительное» (suspicious) filter keeps only what matters. Marks: «своё» (own) removes a
-  server from suspicion, «наблюдать» (watch) keeps an eye on it.
+  sent. The "suspicious" filter keeps only what matters. Marks: "own" removes a
+  server from suspicion, "watch" keeps an eye on it.
 - **Programs of this computer** — which program is connected to which server right now.
 - **Who searches for devices inside the network** — who sends mDNS and SSDP searches. A speaker or TV
   that searches for "all devices" is mapping your network.
 - **Devices: sites, traffic through the proxy and direct** — per device: how much went through the
   ZeroBlock sections, how much directly, which sites.
 
-### Роутер (Router)
+### Router
 
 - **Routing sections** — one row per ZeroBlock section: the node it uses now, delay, live paths, traffic
   this month. Click a row for its nodes and sites. A red row means no live paths are left and the
-  section's sites do not open. «Какой нужен роутер» (Which router you need) repeats the requirements.
+  section's sites do not open. "Which router you need" repeats the requirements.
 - **Router protection** — the router's own report: new devices, access from the internet, router login,
   Wi-Fi, suspicious requests, beacons.
-- **Router reports and its Telegram bot** — «показать» (show) prints a report here, «в Telegram» asks
+- **Router reports and its Telegram bot** — "show" prints a report here, "to Telegram" asks
   the router's bot to send it.
 
-### Эфир (Wi-Fi)
+### Wi-Fi
 
 Every Wi-Fi network around: name, access point MAC, band, channel, security, signal and its history.
-**Coverage map**: type a spot name ("Home", "At the gate"), press «Отметить» (Mark), stay 15–20 seconds,
+**Coverage map**: type a spot name ("Home", "At the gate"), press "Mark", stay 15–20 seconds,
 move to the next spot. The table shows the best signal of each network at each spot. **Channels**
 suggests the least crowded channel for your own access point.
 
-### История (History)
+### History
 
 Everything found: devices, ports, beacons, outgoing calls, alerts. It is kept even when a device is
 removed from the list. Search and CSV export are there.
 
-### Путь (Path)
+### Path
 
 The game layer: Bjorn the Viking earns experience for scans and finds, rises in rank and collects
 badges. It does not affect monitoring.
 
-### Настройки (Settings)
+### Settings
 
 Your Wi-Fi and its password (stored protected on this PC only), Telegram, router access, alert rules,
 the night watch: how often to check, the hour of the morning summary, checks not to report.
@@ -190,7 +191,7 @@ the night watch: how often to check, the hour of the morning summary, checks not
 | A risky port (Telnet, ADB, RDP) | turn the service off on the device; if it cannot be turned off, cut the device off from the network |
 | A look-alike of your Wi-Fi | do not join an open network with your network's name; check that no device joined it by itself |
 | A section with no live paths | open the section row and look at its nodes; check the nodes in ZeroBlock |
-| A server turns out to be yours and harmless | mark it «своё» (own); it stops rising in suspicion |
+| A server turns out to be yours and harmless | mark it "own"; it stops rising in suspicion |
 
 ---
 

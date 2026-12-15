@@ -508,7 +508,7 @@ async function refreshHosts(){
 async function hostAction(b){
   const act=b.dataset.act;
   if(act==="name"){
-    const v=prompt("Как назвать устройство?", b.dataset.name||"");
+    const v=prompt(tr("Как назвать устройство?"), b.dataset.name||"");
     if(v===null) return;
     await jpost("/api/host",{mac:b.dataset.mac,name:v});
   } else if(act==="trust"){
@@ -518,7 +518,7 @@ async function hostAction(b){
     await jpost("/api/host",{mac:b.dataset.mac,rule:next});
     toast({watch:"Сообщу, когда появится и пропадёт",mute:"По этому устройству — без Telegram","":"Правило как у всех"}[next],"info");
   } else if(act==="forget"){
-    if(!confirm("Забыть это устройство? Подпись и отметка «своё» пропадут.")) return;
+    if(!confirm(tr("Забыть это устройство? Подпись и отметка «своё» пропадут."))) return;
     await jpost("/api/hosts/forget",{mac:b.dataset.mac});
   } else if(act==="ports"){
     b.textContent="…"; b.disabled=true;
@@ -1220,10 +1220,10 @@ async function routerAct(b){
     if(a==="show"){ inp.type="text"; inp.value=r.password; b.textContent="скрыть"; }
     else { try{ await navigator.clipboard.writeText(r.password); toast("Пароль Wi‑Fi скопирован","info"); }catch(e){ toast("Буфер обмена недоступен — нажми «показать»","err"); } }
   } else if(a==="clear"){
-    if(!confirm("Стереть сохранённый пароль Wi‑Fi?")) return;
+    if(!confirm(tr("Стереть сохранённый пароль Wi‑Fi?"))) return;
     const r=await jpost("/api/router-meta",{net_id:id,password_clear:true}); renderRouters(r.routers);
   } else if(a==="forget"){
-    if(!confirm("Забыть запись об этом роутере (название, имя сети, пароль)? Устройства останутся.")) return;
+    if(!confirm(tr("Забыть запись об этом роутере (название, имя сети, пароль)? Устройства останутся."))) return;
     const r=await jpost("/api/router-meta/forget",{net_id:id}); renderRouters(r.routers);
   }
 }
@@ -1303,7 +1303,7 @@ $("rtsRun").onclick=()=>refreshRoutes(true);
 setInterval(()=>refreshRoutes(false),300000);
 
 $("tgSave").onclick=()=>saveSettings({tg:{enabled:$("tgOn").checked,chat_id:$("tgChat").value,token:$("tgToken").value}});
-$("tgClear").onclick=()=>{ if(confirm("Стереть токен бота?")) saveSettings({tg:{token_clear:true,enabled:false}},"Токен стёрт"); };
+$("tgClear").onclick=()=>{ if(confirm(tr("Стереть токен бота?"))) saveSettings({tg:{token_clear:true,enabled:false}},"Токен стёрт"); };
 $("tgTest").onclick=async()=>{
   await jpost("/api/settings",{tg:{chat_id:$("tgChat").value,token:$("tgToken").value}}); await loadSettings();
   const r=await jpost("/api/tg/test",{});
@@ -1343,7 +1343,7 @@ $("netSearch").addEventListener("input",e=>{ netQuery=e.target.value.trim(); ren
 document.querySelectorAll("#hostScope button").forEach(b=>b.onclick=()=>{ setHostScope(b.dataset.v); refreshHosts(); });
 $("forgetOther").onclick=async()=>{
   const n=$("otherCount").textContent;
-  if(!confirm(`Забыть ${n} устройств других роутеров? Их подписи и отметки «своё» пропадут.`)) return;
+  if(!confirm(tr(`Забыть ${n} устройств других роутеров? Их подписи и отметки «своё» пропадут.`))) return;
   const r=await jpost("/api/hosts/forget",{scope:"other"});
   toast(`Забыто устройств: ${r.removed||0}`,"info");
   setHostScope("current");
@@ -1382,11 +1382,12 @@ setInterval(refreshHosts, 30000);
 // ---- любая <table class="sortable">: клик по заголовку сортирует строки (числа, «мс», «КБ/МБ/ГБ», «3/4») ----
 function cellVal(td){
   const t=(td.innerText||"").trim();
-  const u={"Б":1,"КБ":1024,"МБ":1048576,"ГБ":1073741824,"ТБ":1099511627776};
-  const bytes=[...t.matchAll(/([\d.]+)\s*(ТБ|ГБ|МБ|КБ|Б)\b/g)];
+  // the cell is read as shown, so the units come in either interface language
+  const u={"Б":1,"КБ":1024,"МБ":1048576,"ГБ":1073741824,"ТБ":1099511627776,"B":1,"KB":1024,"MB":1048576,"GB":1073741824,"TB":1099511627776};
+  const bytes=[...t.matchAll(/([\d.]+)\s*(ТБ|ГБ|МБ|КБ|Б|TB|GB|MB|KB|B)(?![\wА-яЁё])/g)];
   if(bytes.length) return bytes.reduce((a,m)=>a+parseFloat(m[1])*u[m[2]],0);
   const m=t.match(/^-?[\d.]+/); if(m) return parseFloat(m[0]);
-  if(t==="—"||t==="нет ответа") return -1;
+  if(t==="—"||t==="нет ответа"||t===tr("нет ответа")) return -1;
   return t.toLowerCase();
 }
 const tableSort=new Map();

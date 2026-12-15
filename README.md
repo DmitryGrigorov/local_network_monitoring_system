@@ -12,8 +12,8 @@ It runs on your computer. Everything it records stays in `data/` on that compute
 served on `127.0.0.1` only. Nothing is uploaded; Telegram alerts are sent only if you switch them on.
 On the router it only reads.
 
-> The interface is in Russian. All screenshots below are taken on an invented demo network
-> (`Home`, `192.168.50.x`, made-up devices); no real data is shown.
+> The interface is in English and Russian (switch **RU** / **EN** in the header). All screenshots below
+> are taken on an invented demo network (`Home`, `192.168.50.x`, made-up devices); no real data is shown.
 
 ## What it finds
 
@@ -41,7 +41,7 @@ goes out at once, and the app labels it as a guess.
 
 ### Overview: what is wrong right now
 
-![Overview](docs/screenshots/overview.png)
+![Overview](docs/screenshots/en/overview.png)
 
 Open problems from every source, worst first, with the time each was found: a routing section with no
 live paths, Telnet open on the robot vacuum, ADB open on the TV, a look-alike of the home Wi-Fi, an
@@ -49,13 +49,13 @@ unknown device. Each row links to the details.
 
 ### Surveillance: what leaves the house and where to
 
-![Surveillance](docs/screenshots/surveillance.png)
+![Surveillance](docs/screenshots/en/surveillance.png)
 
 One row per "device → server" pair with a score from 0 to 100, the rhythm, bytes up and down and a guess
 at what is sent. Here the PC calls a bandwidth-reselling service every 5 minutes, an unknown device uses
 dynamic DNS, the TV reports what is on screen every minute.
 
-![Surveillance details](docs/screenshots/surveillance-details.png)
+![Surveillance details](docs/screenshots/en/surveillance-details.png)
 
 A row opened: why the robot vacuum scored 65 — a vendor cloud, a beacon every 2 minutes, the only device
 in the house calling this server, and 240 minutes of steady upload that looks like sound. Mark a server
@@ -63,71 +63,71 @@ as own or watch it; marks stay on this computer.
 
 ### Programs of this computer
 
-![Programs of this computer](docs/screenshots/pc-programs.png)
+![Programs of this computer](docs/screenshots/en/pc-programs.png)
 
 Which program on the PC is connected to which server right now. The router sees the PC as a whole; only
 here a connection is tied to a program.
 
 ### Who searches for devices inside the network
 
-![LAN discovery](docs/screenshots/lan-discovery.png)
+![LAN discovery](docs/screenshots/en/lan-discovery.png)
 
 The PC listens to mDNS and SSDP without answering. A speaker or TV that searches for every device is
 building a map of your network.
 
 ### Devices
 
-![Devices](docs/screenshots/devices.png)
+![Devices](docs/screenshots/en/devices.png)
 
 Every device on the network with a guess at its type, whether it is online, marked as own, uses a random
 MAC, and which risky ports are open.
 
 ### Router: routing sections
 
-![Routing sections](docs/screenshots/routing.png)
+![Routing sections](docs/screenshots/en/routing.png)
 
 One row per ZeroBlock section: the node it uses now, delay, live paths and traffic this month. The
 `Work` section has no live paths, so its sites do not open.
 
-![A routing section opened](docs/screenshots/routing-section.png)
+![A routing section opened](docs/screenshots/en/routing-section.png)
 
 A section opened: bytes per node and per site this month.
 
 ### Router protection
 
-![Router protection](docs/screenshots/router-protection.png)
+![Router protection](docs/screenshots/en/router-protection.png)
 
 The router's own security report: a new device, a port opened by UPnP, WPS on, suspicious requests,
 active beacons.
 
 ### Night watch
 
-![Night watch](docs/screenshots/watch.png)
+![Night watch](docs/screenshots/en/watch.png)
 
 Checks every 5 minutes, grouped; groups with problems are open. Alerts only on changes, after two
 failures in a row, with "recovered after N".
 
 ### Wi-Fi around you
 
-![Wi-Fi](docs/screenshots/air.png)
+![Wi-Fi](docs/screenshots/en/air.png)
 
 Every access point in range with band, channel, security and signal history.
 
-![Coverage](docs/screenshots/coverage.png)
+![Coverage](docs/screenshots/en/coverage.png)
 
 Coverage map: the best signal of each network at each spot you marked — for finding where a repeater
 is needed.
 
 ### History
 
-![History](docs/screenshots/history.png)
+![History](docs/screenshots/en/history.png)
 
 Everything found, newest first: devices, ports, beacons, outgoing calls, alerts. Kept even when a device
 is removed from the list.
 
 ### Settings
 
-![Settings](docs/screenshots/settings.png)
+![Settings](docs/screenshots/en/settings.png)
 
 Your Wi-Fi name and password (stored protected on this computer), Telegram, router access, alert rules
 and the night watch.
@@ -136,7 +136,7 @@ and the night watch.
 
 | Overview | Surveillance | Routing |
 |---|---|---|
-| ![Overview on a phone](docs/screenshots/mobile-overview.png) | ![Surveillance on a phone](docs/screenshots/mobile-surveillance.png) | ![Routing on a phone](docs/screenshots/mobile-routing.png) |
+| ![Overview on a phone](docs/screenshots/en/mobile-overview.png) | ![Surveillance on a phone](docs/screenshots/en/mobile-surveillance.png) | ![Routing on a phone](docs/screenshots/en/mobile-routing.png) |
 
 ## What you need
 
@@ -173,14 +173,14 @@ alerts you switch on yourself.
 
 ## What it does
 
-- **Surveillance analysis («Слежка: что и куда уходит»)** — once a minute the open connections on the
+- **Surveillance analysis ("Surveillance: what leaves and where to")** — once a minute the open connections on the
   router are written down locally (device, server, bytes up / down). From that record every
   «device → server» pair gets a score 0–100 with its reasons: a known tracker, ad network or
   bandwidth-reselling service (built-in knowledge base, `backend/trackers.py`, nothing is downloaded);
   a beacon rhythm even when the interval drifts; a server that is new for this device; a server only
   one device in the house calls; night-time activity; more going up than coming down; a steady
   upstream that looks like voice or video (the check for smart speakers and cameras). You can mark a
-  server «своё» or «наблюдать» — marks are local.
+  server "own" or "watch" — marks are local.
 - **What is probably sent** — always shown as a guess with a confidence level: the content is
   encrypted and nobody but the app and its server sees it. The guess rests on whose server it is and
   on the size of one contact (a 300‑byte «I'm online» mark, a batch of events, an upload).
@@ -192,15 +192,15 @@ alerts you switch on yourself.
 - **Passive Wi‑Fi survey** — lists every access point in range: SSID, BSSID, signal %,
   band (2.4 / 5 GHz), channel, advertised security. Reads only the beacons APs already
   broadcast (via Windows `netsh`). No special adapter or driver needed.
-- **Site‑survey mode** — mark where you're standing ("Дом", "Мастерская", "У ворот"),
+- **Site‑survey mode** — mark where you're standing ("Home", "Workshop", "At the gate"),
   walk around, and it builds a **coverage matrix**: best signal of each network at each
   spot. Exactly the tool for checking Wi‑Fi between two buildings on a property.
 - **Signal history** — a sparkline per network so you can watch it rise/fall as you move.
 - **LAN inventory** — on demand, finds devices on your own subnet (ping sweep + ARP):
   IP, MAC, hostname. Same data your router's "attached devices" page shows.
-- **Section links** — a sticky bar jumps to every section (Shield, Air, Coverage, Channels, Router,
-  Watch, Router protection, Path, Badges, Log, Settings) and highlights where you are.
-- **Night watch (🌙 Дозор)** — every 5 minutes checks everything that has broken before: internet and
+- **Tabs** — Overview, Night watch, Devices and traffic, Router, Wi-Fi, History, Path and Settings;
+  the tab with a problem shows a counter.
+- **Night watch** — every 5 minutes checks everything that has broken before: internet and
   DNS, services that work only through routing, the router (sing-box, nft rules, DNS, WAN, memory,
   storage, config size, duplicate lists, reboots, AmneziaWG handshakes), alive paths per
   routing section, devices, own Wi‑Fi
@@ -214,13 +214,13 @@ alerts you switch on yourself.
   per-device rule 🔔 (as everyone / 👁 tell me when it comes and goes / 🔕 keep out of Telegram).
 - **Bjorn, the Viking** — XP, ranks, moods and badges as you discover more. Pure fun on
   top of the scanner.
-- **Shield bar** — at a glance: risky open ports, devices not marked «своё», how many were
+- **Shield bar** — at a glance: risky open ports, devices not marked "own", how many were
   checked, open/WEP networks nearby.
 - **Own-device open-port check** — 🔍 tries a plain TCP connect to ~30 well-known ports of the
   devices on *your own private /24* (anything else is refused) and explains each one: Telnet,
   ADB, RDP, VNC, FTP, ttyd = high risk; SMB, RTSP, MQTT, UPnP = check it; the rest = info.
-  No banners, no logins, no payloads. Closing a risky port later earns XP («Кузнец щитов»).
-- **Device roll** — ✎ name a device, ✓ mark it «своё». The LAN is re-checked every 10 min in
+  No banners, no logins, no payloads. Closing a risky port later earns XP ("Shield smith").
+- **Device roll** — ✎ name a device, ✓ mark it "own". The LAN is re-checked every 10 min in
   the background; a device never seen before lands in the log as an alert. Randomized
   («private») MACs are tagged — such phones look new after a MAC change.
 - **Wi‑Fi channels** — per band, how many neighbours sit on/overlap each channel, weighted
@@ -271,36 +271,36 @@ own page.
 
 ### Leaving it on watch overnight
 
-1. Settings → **Защита роутера**: tick «читать роутер», press «Проверить связь». The computer's SSH
+1. Settings → **Router protection**: tick "read the router", press "Test connection". The computer's SSH
    key must already be accepted by the router (`ssh root@192.168.1.1` works without a password).
-2. Settings → **Telegram**: bot token + chat id → «Проверить» (optional, but then you get alerts
+2. Settings → **Telegram**: bot token + chat id → "Check" (optional, but then you get alerts
    on the phone and a summary at the hour you set).
-3. Settings → **Роутер и Wi‑Fi**: the name of your Wi‑Fi — the watch then looks for weak encryption
+3. Settings → **Router and Wi‑Fi**: the name of your Wi‑Fi — the watch then looks for weak encryption
    and look-alike networks.
 4. Leave Bjorn running. Windows is asked not to sleep; on a **MacBook** `caffeinate` does the same,
    but a closed lid still sleeps — keep it open and on power.
-5. In the morning: **Дозор → Что происходило** is the timeline; «📋 Сводка» is the same as text.
-6. **Роутер → Отчёты роутера** — the reports of the router's own bot
-   (`zb-tgcmd` and the other `zb-*` tools): «показать» runs the tool's «show» form and prints the text
-   here; «в Telegram» runs `zb-tgcmd bg <name>`, and the router collects the report and sends it with its
+5. In the morning: **Night watch → What happened** is the timeline; "Summary" is the same as text.
+6. **Router → Router reports and its Telegram bot** — the reports of the router's own bot
+   (`zb-tgcmd` and the other `zb-*` tools): "show" runs the tool's `show` form and prints the text
+   here; "to Telegram" runs `zb-tgcmd bg <name>`, and the router collects the report and sends it with its
    own bot — the one place where Bjorn does more than read; no router setting changes.
-7. **Роутер**: one table of routing sections — the node each uses now, delay, alive paths and bytes
-   this month with its nodes and sites (the router's `zb-traffic`). **Устройства и трафик**: per device — through the proxy (zb-traffic per
+7. **Router**: one table of routing sections — the node each uses now, delay, alive paths and bytes
+   this month with its nodes and sites (the router's `zb-traffic`). **Devices and traffic**: per device — through the proxy (zb-traffic per
    device and site), directly (nlbwmon minus the proxy; skipped while nlbwmon reports more than the
    internet port carried), sites and pages from urllogger, and the route each site took.
 8. Everything is also written to a plain-text journal on this computer, one file per day:
-   `data/journal/YYYY-MM-DD.log` («📄 Журнал в файле» shows its path and last lines). Each event and each
+   `data/journal/YYYY-MM-DD.log` ("Log file" shows its path and last lines). Each event and each
    change of state is a line, and every round adds a line of network timings — router, direct sites,
    DNS, each service through the routing. Files older than 60 days are removed. It never leaves the PC.
    A gap (the computer slept) is itself written to the timeline.
 
 ## How to survey between two buildings
 
-1. Start Bjorn, type a location name (e.g. **«Дом»**) and press **Отметить**.
+1. Start Bjorn, type a location name (e.g. **"Home"**) and press **Mark**.
 2. Stand there ~15–20 s so a couple of scans land.
-3. Walk to the next spot, type its name (**«У ворот»**, **«Мастерская»**…), press Отметить.
+3. Walk to the next spot, type its name (**"At the gate"**, **"Workshop"**…), press **Mark**.
 4. Repeat along the path between the buildings.
-5. Read the **Карта покрытия** table — each column is a spot, each row a network, each
+5. Read the **Coverage map of the property** table — each column is a spot, each row a network, each
    cell the best signal there. Weak cells = where you need a repeater / better antenna.
 
 > **Hardware tip:** the laptop's built‑in adapter is enough for a survey. For more range
@@ -351,7 +351,7 @@ local_network_monitoring_system/
 - `netsh` output is decoded as UTF‑8, then the console code page (cp866 on Russian Windows).
 
 - `netsh` reflects Windows' most recent scan; results refresh every few seconds while
-  WLAN is active. Press **↻ Скан Wi‑Fi** to nudge a refresh.
+  WLAN is active. Press the **Wi‑Fi** scan button to nudge a refresh.
 - Hidden networks show their BSSID with no name — that's expected.
 - Channel/band/security labels are parsed best‑effort across Windows languages; SSID,
   BSSID and signal are always reliable.
