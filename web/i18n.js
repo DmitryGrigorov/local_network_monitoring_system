@@ -98,4 +98,9 @@
   document.addEventListener("DOMContentLoaded",()=>{
     for(const b of document.querySelectorAll("[data-lang]")) b.classList.toggle("on",b.dataset.lang===lang);
   });
+  // the server writes Telegram, the journal file and CSV in the same language: tell it when it differs
+  fetch("/api/settings").then(r=>r.json()).then(d=>{
+    if(((d.settings||{}).ui||{}).lang===lang) return;
+    return fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ui:{lang}})});
+  }).catch(()=>{});
 })();

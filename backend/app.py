@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse, FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from . import classify, history, store, wifi, lan, game, ports, channels
-from . import guard, journal, notify, router, secretbox, settings, traffic, watch
+from . import guard, i18n, journal, notify, router, secretbox, settings, traffic, watch
 from . import analysis, lanwatch, procnet
 
 WEB_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "web")
@@ -517,8 +517,9 @@ def api_channels():
 def _csv(rows, header, name):
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";")   # «;» — Excel в русской локали открывает сразу по столбцам
-    w.writerow(header)
-    w.writerows(rows)
+    to = i18n.lang()                     # the header and the app's own words in the interface language
+    w.writerow([i18n.tr(h, to) for h in header])
+    w.writerows([[i18n.tr(c, to) if isinstance(c, str) else c for c in r] for r in rows])
     data = "﻿" + buf.getvalue()      # BOM — чтобы Excel понял UTF-8
     return Response(content=data, media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="{name}"'})
@@ -565,7 +566,8 @@ def api_settings():
 @app.post("/api/settings")
 def api_settings_save(payload: dict = Body(default={})):
     out = settings.update(payload or {})
-    _watch_kick.set()
+    if set(payload or {}) - {"ui"}:          # the interface language alone is no reason for a watch round
+        _watch_kick.set()
     return {"ok": True, "settings": out}
 
 

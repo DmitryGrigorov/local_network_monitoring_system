@@ -31,6 +31,8 @@ DEFAULTS = {
     # ignore — через запятую: части названий проверок или строк отчёта роутера, о которых не сообщать
     # (известные не-инциденты и то, что оставлено включённым по решению владельца)
     "watch": {"enabled": True, "interval": 300, "summary_hour": 8, "awake": True, "ignore": ""},
+    # язык интерфейса (переключатель RU/EN): на нём же уходят Telegram, журнал и CSV; пусто — русский
+    "ui": {"lang": ""},
 }
 
 _SECRET_PATHS = (("tg", "token"),)
@@ -103,6 +105,8 @@ def update(patch):
                     del clean[sec][key]
             if isinstance((patch or {}).get(sec), dict) and patch[sec].get(key + "_clear"):
                 clean.setdefault(sec, {})[key] = ""
+        if "ui" in clean and clean["ui"].get("lang") not in ("ru", "en"):
+            clean["ui"].pop("lang", None)
         if "watch" in clean:
             w = clean["watch"]
             if "interval" in w:

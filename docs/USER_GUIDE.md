@@ -12,7 +12,8 @@ only to this computer (`127.0.0.1`). The app changes nothing on the router.
 
 The interface is in English and Russian (switch **RU** / **EN** in the header). Below, buttons and tabs
 are named as they appear in the English interface. Telegram messages, the text log file and CSV exports
-are written in Russian for now.
+follow the same switch. Reports that the router's own bot sends come from the router and stay as the
+router writes them.
 
 > Use it only on your own network and your own devices.
 

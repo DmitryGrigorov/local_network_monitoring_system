@@ -15,6 +15,8 @@ import os
 import threading
 import time
 
+from . import i18n
+
 _lock = threading.Lock()
 KEEP_DAYS = 60
 _cleaned = {"day": None}
@@ -50,8 +52,9 @@ def write(data_dir, kind, *fields, ts=None):
     ts = ts or time.time()
     try:
         d = folder(data_dir)
-        line = " | ".join([time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(ts)), f"{kind:<7}"]
-                          + [_flat(f) for f in fields]) + "\n"
+        to = i18n.lang()
+        line = " | ".join([time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(ts)), f"{i18n.tr(kind, to):<7}"]
+                          + [i18n.tr(_flat(f), to) for f in fields]) + "\n"
         with _lock:
             os.makedirs(d, exist_ok=True)
             p = path_for(data_dir, ts)

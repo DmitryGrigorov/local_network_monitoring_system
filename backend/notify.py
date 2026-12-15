@@ -13,7 +13,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from . import settings, store
+from . import i18n, settings, store
 
 API = "https://api.telegram.org/bot{token}/{method}"
 _q = queue.Queue(maxsize=200)
@@ -60,7 +60,7 @@ def send_now(text):
     token = settings.secret("tg", "token")
     if not token or not s.get("chat_id"):
         return False, "не задан токен бота или chat_id"
-    for part in split(text):
+    for part in split(i18n.tr(text)):
         ok, err = _post(token, "sendMessage", {"chat_id": s["chat_id"], "text": part,
                                                "disable_web_page_preview": "true"})
         if not ok:
