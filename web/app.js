@@ -620,6 +620,13 @@ const ACT_NAME={new:"новое",back:"вернулось",gone:"пропало"
 
 // one list of what is wrong now; the watch adds when it was found / reopened (incOpen), so nothing is listed twice
 let incOpen={};
+// The overview shows a line, not a report: a multi-line report becomes the list of its «• item» names;
+// the full text is one click away (the row links to it).
+function probBrief(t){
+  if(!t.includes("\n")) return t;
+  const items=t.split("\n").filter(l=>l.startsWith("•")).map(l=>l.replace(/^•\s*/,"").split(/ ← | — /)[0].trim());
+  return items.length?items.join(" · "):t;
+}
 function renderProblems(){
   const d=lastProblems; if(!d) return;
   const c=d.counts;
@@ -632,7 +639,7 @@ function renderProblems(){
       return `<div class="pwhen">${i.times>1?`открыта снова <b>${clock(e.opened)}</b> — ${i.times}-й раз за период`:`обнаружена <b>${clock(e.opened)}</b>`} · уже ${fmtDur(Date.now()/1000-e.opened)}</div>`; };
     $("ovProblems").innerHTML=d.problems.length?d.problems.map(p=>`<a class="prob ${p.sev}" href="${esc(p.link)}">
         <span class="wst">${SEV_ICON[p.sev]}</span>
-        <div class="wbody"><div class="wt">${esc(p.title)}</div>${when(p)}${p.detail?`<div class="wd">${esc(p.detail)}</div>`:""}</div>
+        <div class="wbody"><div class="wt">${esc(p.title)}</div>${when(p)}${p.detail?`<div class="wd">${esc(probBrief(p.detail))}</div>`:""}</div>
         <span class="parea">${esc(p.area)}</span></a>`).join("")
       :`<div class="empty good">✓ Проблем нет — в сети спокойно.</div>`;
   });

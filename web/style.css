@@ -576,7 +576,8 @@ button.ghost.ok:hover{color:var(--amber);border-color:var(--amber)}
 .prob.warn{border-left-color:var(--amber)} .prob.warn .wst{background:var(--amber);color:#1a1405} .prob.warn .wt{color:var(--amber)}
 .prob.info{border-left-color:var(--blue)} .prob.info .wst{background:#152330;color:var(--blue)}
 .prob .wt{font-size:13px;font-weight:700}
-.prob .wd{font-size:11px;color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
+.prob .wd{font-size:11px;color:var(--dim);margin-top:2px;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 .parea{font-size:11px;color:var(--dim);white-space:nowrap;padding:2px 8px;border:1px solid var(--line);border-radius:10px}
 .empty.good{color:var(--green);border-color:#2f4a1e}
 .find{display:grid;grid-template-columns:44px 24px 1fr;gap:8px;align-items:start;padding:6px 0;border-bottom:1px solid #1b1f15}

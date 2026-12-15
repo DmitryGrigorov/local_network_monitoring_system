@@ -1,85 +1,155 @@
 # Network Monitoring System
 
-**Узнай, кто в твоём доме следит за тобой — и куда уходят данные.**
+Network Monitoring System shows which device in your home talks to which server, how often, how much
+it sends, and through which route of your router. It is a traffic monitor built on the routes of an
+**OpenWrt router with ZeroBlock**: ZeroBlock sends traffic through routing sections, and this app reads
+the result — device, server, section, node, bytes up and down, rhythm — and turns it into findings you
+can act on.
 
-Телевизор каждую минуту сообщает производителю, что у тебя на экране. Пылесос ночью выгружает
-сотни мегабайт. Колонка слушает и сама ищет устройства в сети. Компьютер тихо продаёт твой
-интернет-канал. Обычный роутер этого не покажет, а Network Monitoring System показывает,
-объясняет простыми словами и будит тревогой, когда что-то меняется.
+It runs on your computer. Everything it records stays in `data/` on that computer, and the web page is
+served on `127.0.0.1` only. Nothing is uploaded; Telegram alerts are sent only if you switch them on.
+On the router it only reads.
 
-Это **система мониторинга трафика по маршрутам роутера**: роутер на OpenWrt с ZeroBlock раскладывает
-трафик по секциям маршрутизации, а приложение на твоём компьютере читает, что из этого вышло: какое
-устройство, на какой сервер, через какую секцию и узел, сколько байт туда и обратно, с каким ритмом.
+> The interface is in Russian. All screenshots below are taken on an invented demo network
+> (`Home`, `192.168.50.x`, made-up devices); no real data is shown.
 
-![Обзор: что сейчас не в порядке](docs/screenshots/overview.png)
+## What it finds
 
-## Почему это стоит поставить
-
-- **Слежка как на ладони.** Для каждой пары «устройство → сервер» приложение ставит оценку от 0 до 100 и
-  объясняет её: известный трекер, ровный ритм «маячка», ночная активность, выгрузка больше приёма,
-  ровный поток вверх, похожий на голос или видео.
-- **Понятно, что уходит.** Содержимое зашифровано, но по тому, чей это сервер и сколько уходит за раз,
-  видно, что это: отметка «я в сети», пакет аналитики, распознавание экрана, выгрузка.
-- **Маршруты под контролем.** Одна таблица на все секции ZeroBlock: какой узел работает сейчас,
-  задержка, сколько путей живо, сколько трафика прошло за месяц и на какие сайты.
-- **Ночной дозор.** Каждые 5 минут проверяются интернет, DNS, роутер, sing-box, секции, устройства,
-  Wi‑Fi и этот ПК. Сообщения только о переменах, после двух неудач подряд, с «восстановилось через N».
-- **Тревоги в Telegram.** Новое устройство, открытый опасный порт, умерла секция, двойник твоей Wi‑Fi —
-  сообщение на телефон и утренняя сводка.
-- **Всё остаётся дома.** Данные лежат только на этом компьютере, интерфейс открыт только на
-  `127.0.0.1`. Никаких облаков, аккаунтов и подписок. На роутере ничего не меняется — только чтение.
-
-![Слежка: что и куда уходит](docs/screenshots/surveillance.png)
-
-## Что можно обнаружить
-
-| Что | Как это видно | Пример |
+| Finding | What gives it away | Example from the demo |
 |---|---|---|
-| Телевизор, который подсматривает экран | обращения каждую минуту к сервису распознавания контента (ACR) | ТВ → samsungacr.com, 1440 раз за сутки |
-| Колонку или камеру, которая передаёт звук или видео | ровный поток вверх несколько минут подряд, часто ночью | колонка → голосовой сервер в 3 часа ночи |
-| Ночную выгрузку данных | ночью уходит в разы больше, чем приходит | пылесос → облако производителя, 380 МБ ночью |
-| Маячки и трекеры в приложениях | один адрес с ровным интервалом, даже если он плавает | телефон → аналитика каждые 10 минут |
-| Продажу твоего интернет-канала | известные сервисы перепродажи трафика | ПК → Peer2Profit / Honeygain-подобные сервисы |
-| Чужое устройство в сети | устройство без отметки «своё», новый MAC | неизвестный 192.168.50.77 ходит на DuckDNS |
-| Устройство, которое составляет карту сети | рассылает поиск mDNS / SSDP «все устройства подряд» | колонка ищет все устройства каждые 30 секунд |
-| Устройство, которое открывает себе порт наружу | UPnP-запрос к роутеру на проброс порта | ТВ открыл порт 51413 |
-| Опасные открытые порты | Telnet, ADB, RDP, VNC, RTSP, MQTT без пароля | пылесос с Telnet, ТВ с отладкой ADB |
-| Двойника твоей Wi‑Fi | открытая сеть с тем же именем рядом | «Home» без пароля с сигналом 34% |
-| Программу на ПК, которая звонит домой | какая программа держит соединение с каким сервером | `p2p-helper` → node.peer2profit.global |
-| Сломанный маршрут | у секции не осталось живых путей | «Work: нет ответа, 0 из 2» |
-| Проблемы роутера | sing-box упал, нет правил nft, кончается память, конфиг слишком большой | «Размер конфига ZeroBlock 999 КБ» |
+| A TV that reports what is on screen | calls to an automatic content recognition (ACR) service every minute | TV → `samsungacr.com`, 1,440 times a day |
+| A speaker or camera that streams sound or video | a steady upstream for minutes in a row, often at night | speaker → voice server at 3 a.m. |
+| A night upload | far more goes up than comes down at night | robot vacuum → vendor cloud, 380 MB overnight |
+| Beacons and trackers inside apps | one server at an even interval, even when the interval drifts | phone → app analytics every 10 minutes |
+| Someone reselling your internet connection | known bandwidth-sharing services | PC → `node.peer2profit.global` |
+| An unknown device on the network | a device nobody marked as own, a new MAC | `192.168.50.77` calling a dynamic DNS service |
+| A device that maps your network | mDNS / SSDP searches for "all devices" | speaker searching every 30 seconds |
+| A device that opens a port to the internet | a UPnP port-forward request to the router | TV opened port 51413 |
+| Risky open ports | Telnet, ADB, RDP, VNC, RTSP, MQTT without a password | vacuum with Telnet, TV with ADB |
+| A look-alike of your Wi-Fi | an open network with your network's name nearby | open `Home` at 34% signal |
+| A program on the PC that phones home | which program holds which connection | `p2p-helper` → `node.peer2profit.global` |
+| A broken route | a routing section with no live paths left | section `Work`: 0 of 2 paths alive |
+| Router trouble | sing-box down, nft rules missing, low memory, an oversized config | ZeroBlock config at 999 KB |
 
-Чего приложение **не умеет и не делает**: не расшифровывает чужой трафик, не читает переписку, не
-атакует устройства и не трогает чужие сети. «Что уходит» — это всегда обоснованная догадка, и она так
-и подписана.
+What it does **not** do: it does not decrypt traffic, read messages, attack devices or touch other
+people's networks. "What is probably sent" is an informed guess from whose server it is and how much
+goes out at once, and the app labels it as a guess.
 
-## Как это выглядит
+## Screenshots
 
-| | |
-|---|---|
-| ![Роутер: секции маршрутизации и защита](docs/screenshots/router.png) | ![Ночной дозор](docs/screenshots/watch.png) |
-| **Роутер** — секции ZeroBlock, задержки, живые пути, трафик за месяц и отчёт безопасности роутера | **Дозор** — все проверки по группам, только то, что не в порядке, раскрыто |
-| ![Устройства](docs/screenshots/net.png) | ![Эфир](docs/screenshots/air.png) |
-| **Устройства и трафик** — кто в сети, что за устройство, опасные порты, куда ходит | **Эфир** — Wi‑Fi сети вокруг, сила сигнала и карта покрытия участка |
-| ![История находок](docs/screenshots/log.png) | ![Настройки](docs/screenshots/settings.png) |
-| **История** — лента находок: новые устройства, порты, маячки, тревоги | **Настройки** — свой Wi‑Fi, Telegram, вход на роутер, правила тревог |
+### Overview: what is wrong right now
 
-Все снимки сделаны на выдуманной демо-сети.
+![Overview](docs/screenshots/overview.png)
 
-## Что нужно
+Open problems from every source, worst first, with the time each was found: a routing section with no
+live paths, Telnet open on the robot vacuum, ADB open on the TV, a look-alike of the home Wi-Fi, an
+unknown device. Each row links to the details.
 
-- **Роутер на OpenWrt с установленным ZeroBlock.** Обязательно: SSH-вход по ключу с этого компьютера и
-  Clash API sing-box на `127.0.0.1:9090` (его включает ZeroBlock). По желанию: `nlbwmon` (трафик
-  напрямую), `urllogger` (сайты по устройствам), учёт байт в conntrack и утилиты отчётов `zb-*`
-  (защита роутера, маячки, трафик секций за месяц). Чего нет на роутере, то соответствующий блок
-  покажет как «нет», остальное работает.
-- **Компьютер в той же сети**: Windows 10/11 или macOS 12+, Python 3.9+, Wi‑Fi адаптер.
+### Surveillance: what leaves the house and where to
 
-Без роутера на OpenWrt + ZeroBlock остаются эфир, устройства, порты, программы ПК и поиск устройств
-в сети — без слежки по трафику и маршрутов.
+![Surveillance](docs/screenshots/surveillance.png)
 
-**Инструкция пользователя:** [docs/USER_GUIDE.md](docs/USER_GUIDE.md) — установка, подключение роутера,
-каждая вкладка и что делать с находками.
+One row per "device → server" pair with a score from 0 to 100, the rhythm, bytes up and down and a guess
+at what is sent. Here the PC calls a bandwidth-reselling service every 5 minutes, an unknown device uses
+dynamic DNS, the TV reports what is on screen every minute.
+
+![Surveillance details](docs/screenshots/surveillance-details.png)
+
+A row opened: why the robot vacuum scored 65 — a vendor cloud, a beacon every 2 minutes, the only device
+in the house calling this server, and 240 minutes of steady upload that looks like sound. Mark a server
+as own or watch it; marks stay on this computer.
+
+### Programs of this computer
+
+![Programs of this computer](docs/screenshots/pc-programs.png)
+
+Which program on the PC is connected to which server right now. The router sees the PC as a whole; only
+here a connection is tied to a program.
+
+### Who searches for devices inside the network
+
+![LAN discovery](docs/screenshots/lan-discovery.png)
+
+The PC listens to mDNS and SSDP without answering. A speaker or TV that searches for every device is
+building a map of your network.
+
+### Devices
+
+![Devices](docs/screenshots/devices.png)
+
+Every device on the network with a guess at its type, whether it is online, marked as own, uses a random
+MAC, and which risky ports are open.
+
+### Router: routing sections
+
+![Routing sections](docs/screenshots/routing.png)
+
+One row per ZeroBlock section: the node it uses now, delay, live paths and traffic this month. The
+`Work` section has no live paths, so its sites do not open.
+
+![A routing section opened](docs/screenshots/routing-section.png)
+
+A section opened: bytes per node and per site this month.
+
+### Router protection
+
+![Router protection](docs/screenshots/router-protection.png)
+
+The router's own security report: a new device, a port opened by UPnP, WPS on, suspicious requests,
+active beacons.
+
+### Night watch
+
+![Night watch](docs/screenshots/watch.png)
+
+Checks every 5 minutes, grouped; groups with problems are open. Alerts only on changes, after two
+failures in a row, with "recovered after N".
+
+### Wi-Fi around you
+
+![Wi-Fi](docs/screenshots/air.png)
+
+Every access point in range with band, channel, security and signal history.
+
+![Coverage](docs/screenshots/coverage.png)
+
+Coverage map: the best signal of each network at each spot you marked — for finding where a repeater
+is needed.
+
+### History
+
+![History](docs/screenshots/history.png)
+
+Everything found, newest first: devices, ports, beacons, outgoing calls, alerts. Kept even when a device
+is removed from the list.
+
+### Settings
+
+![Settings](docs/screenshots/settings.png)
+
+Your Wi-Fi name and password (stored protected on this computer), Telegram, router access, alert rules
+and the night watch.
+
+### On a phone screen
+
+![Overview on a phone](docs/screenshots/mobile-overview.png)
+![Surveillance on a phone](docs/screenshots/mobile-surveillance.png)
+![Routing on a phone](docs/screenshots/mobile-routing.png)
+
+## What you need
+
+- **A router running OpenWrt with ZeroBlock installed.** Required: SSH login by key from this computer
+  and the sing-box Clash API on `127.0.0.1:9090` (ZeroBlock sets it up). Optional: `nlbwmon` (traffic
+  that bypasses the routes), `urllogger` (sites per device), conntrack byte accounting and the `zb-*`
+  report tools (router protection, beacons, monthly section traffic). A block whose source is missing
+  says so; the rest works.
+- **A computer on the same network**: Windows 10/11 or macOS 12+, Python 3.9+, a Wi-Fi adapter.
+
+Without an OpenWrt + ZeroBlock router you still get the Wi-Fi survey, devices, open ports, programs of
+the PC and LAN discovery — but no traffic analysis and no routes.
+
+**User guide:** [docs/USER_GUIDE.md](docs/USER_GUIDE.md) — installation, connecting the router, every
+tab, and what to do about each finding.
 
 ---
 
@@ -87,9 +157,7 @@
 
 > Formerly **PC-Bjorn**. Some files keep the old name (`bjorn.py`, `data/bjorn.db`); **Bjorn** is still the name of the Viking who lives inside and does the rounds.
 
-A monitor for **your own home network**: which device talks to which server, how regularly, how much
-it sends, and how suspicious that looks — plus the Wi‑Fi survey, device inventory and night watch it
-started with. It grew out of a PC port of the *spirit* of
+The project grew out of a PC port of the *spirit* of
 [infinition/Bjorn](https://github.com/infinition/Bjorn) and stays **defensive only**: it does **not**
 brute‑force, exploit, capture handshakes, decrypt anyone's traffic, or touch networks that aren't yours.
 
