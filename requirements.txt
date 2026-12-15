@@ -1,0 +1,6 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+# macOS: полный скан Wi-Fi через CoreWLAN (без него — system_profiler, без BSSID)
+pyobjc-framework-CoreWLAN>=10.0; sys_platform == "darwin"
+# macOS: запрос разрешения на геолокацию (иначе система прячет имена сетей)
+pyobjc-framework-CoreLocation>=10.0; sys_platform == "darwin"

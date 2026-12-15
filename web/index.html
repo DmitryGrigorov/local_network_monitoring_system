@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Monitoring System</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23e0a63c' stroke-width='2.2' stroke-linecap='round'%3E%3Crect width='32' height='32' rx='7' fill='%230e110b' stroke='none'/%3E%3Cpath d='M16 16 7 9.5M16 16l9-5M16 16l-6 9M16 16l8 7'/%3E%3Ccircle cx='16' cy='16' r='3.4' fill='%23e0a63c'/%3E%3Ccircle cx='7' cy='9.5' r='2.3' fill='%230e110b'/%3E%3Ccircle cx='25' cy='11' r='2.3' fill='%230e110b'/%3E%3Ccircle cx='10' cy='25' r='2.3' fill='%230e110b'/%3E%3Ccircle cx='24' cy='23' r='2.3' fill='%23e0a63c' stroke='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<header class="topbar" id="top">
+ <div class="toprow">
+  <div class="brand">
+    <svg class="axe" viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <circle cx="16" cy="16" r="13.5" opacity=".35"/>
+      <path d="M16 16 6.5 9.5M16 16l9.5-5M16 16l-6 9.5M16 16l8 7"/>
+      <circle cx="16" cy="16" r="3.2" fill="currentColor"/>
+      <circle cx="6.5" cy="9.5" r="2.2" fill="#0e110b"/><circle cx="25.5" cy="11" r="2.2" fill="#0e110b"/>
+      <circle cx="10" cy="25.5" r="2.2" fill="#0e110b"/><circle cx="24" cy="23" r="2.2" fill="currentColor" stroke="none"/>
+    </svg>
+    <div>
+      <h1>Network Monitoring System</h1>
+    </div>
+  </div>
+  <div class="zoomer" title="Размер текста">
+    <button id="zoomOut" aria-label="Мельче">A−</button><span id="zoomVal">100%</span><button id="zoomIn" aria-label="Крупнее">A+</button>
+  </div>
+  <div class="bjorn">
+    <button id="rankBadge" class="rankbadge" title="Твой чин в «Пути воина» — нажми, чтобы открыть лестницу чинов и значки"><span id="rankRune">ᚠ</span><small id="rankLvl">1</small></button>
+    <div class="facebox" id="facebox">
+      <pre id="face" class="face">(•_•)</pre>
+      <div id="mood" class="mood">—</div>
+    </div>
+    <div class="bjorn-meta">
+      <div id="rank" class="rank">&mdash;</div>
+      <div class="xpbar"><div id="xpfill" class="xpfill"></div></div>
+      <div id="xptext" class="xptext">LVL 1 &middot; 0 XP</div>
+    </div>
+  </div>
+ </div>
+ <nav id="nav" class="nav" aria-label="Разделы">
+  <a href="#overview" data-go="overview">Обзор <span id="navAlerts" class="nb"></span></a>
+  <a href="#watch" data-go="watch">Дозор <span id="navWatch" class="nb"></span></a>
+  <a href="#net" data-go="net">Устройства и трафик <span id="navHosts" class="nb"></span></a>
+  <a href="#router" data-go="router">Роутер <span id="navRouting" class="nb"></span></a>
+  <a href="#air" data-go="air">Эфир <span id="navAir" class="nb"></span></a>
+  <a href="#log" data-go="log">История <span id="navFinds" class="nb"></span></a>
+  <a href="#path" data-go="path">Путь <span id="navPath" class="nb"></span></a>
+  <a href="#settings" data-go="settings">Настройки</a>
+ </nav>
+</header>
+
+<div id="toast" class="toast"></div>
+
+<div class="grid gridtop" data-view="overview">
+  <section class="card span2" id="secHappened">
+    <div class="cardhead">
+      <h2>Что происходило <span id="incCount" class="pill">—</span></h2>
+      <span id="incStamp" class="stamp"></span>
+    </div>
+    <div class="toolbar wtools htools">
+      <div class="seg" id="watchSpan">
+        <button data-v="12" class="on">12 ч</button>
+        <button data-v="24">сутки</button>
+        <button data-v="168">неделя</button>
+      </div>
+      <button id="watchSummary" class="ghost ok">Сводка</button>
+      <button id="watchSend" class="ghost ok">Сводку в Telegram</button>
+      <button id="watchJournal" class="ghost ok" title="Текстовый журнал на этом компьютере: события и тайминги сети каждого круга">Журнал в файле</button>
+    </div>
+    <div class="ovhead"><h3 class="subh2">Сейчас не в порядке</h3><span id="ovProbCount" class="wchips"></span></div>
+    <div id="ovProblems" class="probs"></div>
+    <div class="ovhead"><h3 class="subh2">Закрыто за период</h3></div>
+    <div id="watchLog" class="incs"></div>
+    <pre id="watchText" class="wtext hidden"></pre>
+  </section>
+</div>
+
+<section class="controls" id="secScan" data-view="air net">
+  <div class="loc" data-view="air">
+    <label>Текущая точка съёмки</label>
+    <div class="loc-row">
+      <input id="locInput" placeholder="напр. «Дом», «Мастерская», «У ворот»" autocomplete="off">
+      <button id="locSet">Отметить</button>
+    </div>
+    <div id="locChips" class="chips"></div>
+  </div>
+  <div class="actions">
+    <button id="scanAll" class="primary" data-kind="all" title="Горячая клавиша: R">
+      <span class="spin"></span><span class="lbl">Пересканировать всё</span></button>
+    <button id="scanWifi" data-kind="wifi" title="Горячая клавиша: W">
+      <span class="spin"></span><span class="lbl">Wi‑Fi</span></button>
+    <button id="scanLan" data-kind="lan" title="Горячая клавиша: D">
+      <span class="spin"></span><span class="lbl">Устройства</span></button>
+    <button id="scanPorts" data-kind="ports" title="Проверить открытые порты устройств этой сети">
+      <span class="spin"></span><span class="lbl">Порты</span></button>
+  </div>
+</section>
+
+
+<div id="note" class="note hidden"><span id="noteText"></span>
+  <button id="openLoc" class="hidden">Открыть настройки расположения</button></div>
+
+<main class="grid">
+  <section class="card span2" id="secOverview" data-view="overview">
+    <div class="cardhead"><h2>Обзор</h2><span id="ovStamp" class="stamp"></span></div>
+    <div id="ovTiles" class="tiles"></div>
+    <div class="ovhead"><h3 class="subh2">Свежие находки за сутки</h3><a href="#log" class="export">все находки →</a></div>
+    <div id="ovRecent" class="finds"></div>
+  </section>
+  <section class="card span2" id="secAir" data-view="air">
+    <div class="cardhead">
+      <h2>Эфир <span id="netCount" class="pill">0</span></h2>
+      <span id="wifiStamp" class="stamp"></span>
+      <button class="mini" data-kind="wifi" title="Пересканировать Wi‑Fi"><span class="spin"></span><span class="lbl">⟳</span></button>
+    </div>
+    <div class="toolbar">
+      <div class="seg" id="netFilter">
+        <button data-v="live" class="on">Сейчас в эфире</button>
+        <button data-v="all">Все за всё время</button>
+      </div>
+      <input id="netSearch" class="search" placeholder="Поиск: имя, MAC, канал…" autocomplete="off">
+    </div>
+    <div id="networks" class="networks"></div>
+  </section>
+
+  <section class="card span2" id="secSurvey" data-view="air">
+    <h2>Карта покрытия участка</h2>
+    <p class="hint">Отметь точку выше, пройди к ней и подожди пару сканов. Для каждой точки — лучший пойманный сигнал каждой сети.</p>
+    <div id="survey" class="survey"></div>
+    <a class="export" href="/api/export/survey.csv">⤓ CSV карты покрытия</a>
+  </section>
+
+  <section class="card span2" id="secChannels" data-view="air">
+    <h2>Каналы Wi‑Fi</h2>
+    <p class="hint">Сколько соседей на каждом канале и насколько они громкие здесь. Для своей точки бери самый свободный.</p>
+    <div id="channels" class="channels"></div>
+  </section>
+
+  <section class="card span2" id="secRouter" data-view="net">
+    <div class="cardhead">
+      <h2>Роутер · устройства <span id="hostCount" class="pill">0</span></h2>
+      <span id="lanStamp" class="stamp"></span>
+      <button class="mini" data-kind="lan" title="Пересканировать устройства"><span class="spin"></span><span class="lbl">⟳</span></button>
+    </div>
+    <div id="netInfo" class="netinfo"></div>
+    <div class="toolbar">
+      <div class="seg" id="hostScope">
+        <button data-v="current" class="on">Этот роутер</button>
+        <button data-v="other">Другие роутеры <span id="otherCount" class="pill">0</span></button>
+      </div>
+      <button id="forgetOther" class="ghost hidden">Забыть устройства других роутеров</button>
+    </div>
+    <p class="hint">Новое незнакомое устройство попадает в журнал тревогой.</p>
+    <div id="hosts" class="hosts"></div>
+    <a class="export" href="/api/export/hosts.csv">⤓ CSV устройств</a>
+  </section>
+
+  <section class="card span2" id="secWatch" data-view="watch">
+    <div class="cardhead">
+      <h2>Ночной дозор <span id="watchCount" class="pill">—</span></h2>
+      <span id="watchStamp" class="stamp"></span>
+      <button id="watchRun" class="mini" title="Проверить всё сейчас"><span class="spin"></span><span class="lbl">⟳</span></button>
+    </div>
+    <div id="watchHero" class="whero"></div>
+    <details class="howto"><summary>Как работает дозор</summary>
+      <p class="hint">Раз в несколько минут Bjorn проверяет всё, что уже ломалось: интернет и DNS, роутер, секции маршрутизации, устройства, Wi‑Fi и этот ПК. В журнал и Telegram попадают только перемены — «сломалось» и «восстановилось», и только после двух неудач подряд.</p></details>
+    <div id="watchGroups" class="wgroups"></div>
+  </section>
+
+  <section class="card span2" id="secRoutes" data-view="router">
+    <div class="cardhead">
+      <h2>Секции маршрутизации: путь сейчас и трафик за месяц <span id="rtsCount" class="pill">—</span></h2>
+      <span id="rtsStamp" class="stamp"></span>
+      <button id="rtsRun" class="mini" title="Обновить"><span class="spin"></span><span class="lbl">⟳</span></button>
+    </div>
+    <p class="hint">Одна строка на секцию: узел сейчас, задержка, живые пути и трафик за месяц. Клик по заголовку — сортировка, по строке — узлы и сайты.</p>
+    <div id="rtsTotal" class="rtstotal"></div>
+    <div id="routes" class="trs"></div>
+  </section>
+
+  <section class="card span2" id="secGuard" data-view="router">
+    <div class="cardhead">
+      <h2>Защита роутера <span id="guardCount" class="pill">—</span></h2>
+      <span id="guardStamp" class="stamp"></span>
+      <button id="guardRun" class="mini" title="Запросить отчёт у роутера"><span class="spin"></span><span class="lbl">⟳</span></button>
+    </div>
+    <div id="guardHero" class="whero hidden"></div>
+    <details class="howto"><summary>Откуда эти данные</summary>
+      <p class="hint">Отчёты самого роутера: zb-lansec — устройства, доступ из интернета, вход в роутер, Wi‑Fi, подозрительные обращения; zb-beacons — программы на домашних устройствах, которые стучатся на один адрес с ровным интервалом (трекеры, телеметрия). Bjorn их только читает — на роутере ничего не меняется.</p></details>
+    <div id="guardFix" class="gfix"></div>
+    <div id="guard" class="wgroups"></div>
+  </section>
+
+  <section class="card span2" id="secBots" data-view="router">
+    <div class="cardhead"><h2>Отчёты роутера и его Telegram-бот</h2><span id="botsStamp" class="stamp"></span></div>
+    <p class="hint">«Показать» — текст отчёта здесь. «В Telegram» — роутер пришлёт отчёт своим ботом.</p>
+    <div id="botRouter" class="bots"></div>
+    <pre id="botText" class="wtext hidden"></pre>
+  </section>
+
+  <section class="card span2" id="secSpy" data-view="net">
+    <div class="cardhead">
+      <h2>Слежка: что и куда уходит <span id="spyCount" class="pill">—</span></h2>
+      <span id="spyStamp" class="stamp"></span>
+      <button id="spyRun" class="mini" title="Обновить"><span class="spin"></span><span class="lbl">⟳</span></button>
+    </div>
+    <div class="toolbar wtools htools">
+      <div class="seg" id="spySpan">
+        <button data-v="1" class="on">сутки</button>
+        <button data-v="3">3 дня</button>
+        <button data-v="7">неделя</button>
+      </div>
+      <div class="seg" id="spyLevel">
+        <button data-v="alert" class="on">подозрительное</button>
+        <button data-v="all">всё</button>
+      </div>
+      <input id="spyFilter" class="trfilter" placeholder="найти сервер или устройство" autocomplete="off">
+    </div>
+    <details class="howto"><summary>Как это считается и чего здесь нет</summary>
+      <p class="hint">Раз в минуту Bjorn смотрит открытые соединения на роутере и записывает на этот компьютер: какое устройство, на какой сервер, сколько байт ушло и пришло. Из этих записей считается оценка от 0 до 100. Её поднимают: известный трекер, реклама или продажа канала; ровный ритм обращений, даже если интервал плавает; новый для устройства адрес; сервер, куда ходит только одно устройство; ночная активность; выгрузка больше приёма; ровный поток вверх, похожий на звук или видео. Опускают: служебные адреса (обновления, проверка сертификатов, время) и твоя метка «своё».</p>
+      <p class="hint"><b>Что уходит — всегда предположение.</b> Содержимое зашифровано, его не видит никто, кроме приложения и сервера. Догадка строится по тому, чей это сервер, и по размеру одной отправки. Соединение, которое открылось и закрылось между двумя взглядами, сюда не попадает. Устройства за вторым роутером видны как один адрес. Все записи и метки хранятся только на этом компьютере.</p>
+    </details>
+    <div id="spySum" class="rtstotal"></div>
+    <div id="spy" class="spy"></div>
+    <details class="howto" id="pcBox"><summary>Программы этого компьютера: кто куда подключён сейчас <span id="pcCount" class="pill">—</span></summary>
+      <p class="hint">Роутер видит компьютер целиком, а здесь видно, какая программа держит соединение.</p>
+      <div id="pcProgs" class="trtable"></div>
+    </details>
+    <details class="howto" id="discBox"><summary>Кто ищет устройства внутри сети <span id="discCount" class="pill">—</span></summary>
+      <p class="hint">Этот компьютер слушает объявления, по которым колонки, телевизоры и телефоны находят друг друга. «Ищет» — устройство само спрашивает, кто есть в сети; для колонки или телевизора это значит, что они составляют карту твоей сети.</p>
+      <div id="disc" class="trtable"></div>
+    </details>
+  </section>
+
+  <section class="card span2" id="secTraffic" data-view="net">
+    <div class="cardhead">
+      <h2>Устройства: сайты, трафик через прокси и напрямую <span id="trCount" class="pill">—</span></h2>
+      <span id="trStamp" class="stamp"></span>
+      <button id="trRun" class="mini" title="Обновить"><span class="spin"></span><span class="lbl">⟳</span></button>
+    </div>
+    <div class="toolbar wtools htools">
+      <div class="seg" id="trSpan">
+        <button data-v="1" class="on">сутки</button>
+        <button data-v="7">неделя</button>
+        <button data-v="30">месяц</button>
+        <button data-v="0" title="Накопленные счётчики роутера: учёт по устройствам идёт с его установки, Bjorn для этого не нужен">всё время</button>
+      </div>
+      <input id="trFilter" class="trfilter" placeholder="найти сайт или устройство" autocomplete="off">
+    </div>
+    <details class="howto"><summary>Откуда эти цифры и чего в них нет</summary>
+      <p class="hint">Всё читается с роутера. <b>Через прокси</b> — трафик, который роутер отправил через прокси, по устройствам и сайтам. <b>Напрямую</b> — весь остальной трафик устройства; по сайтам он виден не полностью. <b>Сайты и заходы</b> — журнал роутера: для HTTPS только имя сайта, для HTTP и адрес страницы; после перезагрузки роутера журнал начинается заново. То, что прошло, пока приложение было выключено, засчитывается дню следующего запуска. Устройства за вторым роутером или mesh видны одним именем.</p></details>
+    <div id="trNet" class="rtstotal"></div>
+    <details class="howto" id="trTopBox"><summary>Топ сайтов всей сети</summary><div id="trTop" class="trtable"></div></details>
+    <div id="trNotes"></div>
+    <div id="traffic" class="trs"></div>
+  </section>
+
+  <section class="card span2 path" id="pathCard" data-view="path">
+    <div class="cardhead">
+      <h2>Путь воина</h2>
+      <span id="pathStat" class="stamp"></span>
+    </div>
+    <div id="rankHero" class="rankhero"></div>
+    <div id="ladder" class="ladder"></div>
+  </section>
+
+  <section class="card span2" id="secBadges" data-view="path">
+    <div class="cardhead">
+      <h2>Значки <span id="achCount" class="pill">0</span></h2>
+      <span id="achNext" class="stamp"></span>
+    </div>
+    <div class="trophy">
+      <aside id="achSide" class="tside"></aside>
+      <div class="tmain">
+        <div class="seg" id="achFilter">
+          <button data-v="all" class="on">все</button>
+          <button data-v="got">получены</button>
+          <button data-v="todo">в работе</button>
+          <button data-v="secret">тайные</button>
+        </div>
+        <div id="ach" class="tlist"></div>
+        <div id="secrets" class="tlist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card span2" id="secHistory" data-view="log">
+    <div class="cardhead">
+      <h2>Находки <span id="histTotal" class="pill">0</span></h2>
+      <a class="export" href="/api/export/history.csv" style="margin:0 0 0 auto">⤓ CSV</a>
+    </div>
+    <p class="hint">История не стирается, даже если устройство «забыть» в списке.</p>
+    <div id="histKinds" class="kchips"></div>
+    <div class="toolbar">
+      <div class="seg" id="histView">
+        <button data-v="timeline" class="on">Лента</button>
+        <button data-v="catalog">Каталог</button>
+      </div>
+      <div class="seg" id="histDays">
+        <button data-v="1">сутки</button>
+        <button data-v="7" class="on">неделя</button>
+        <button data-v="30">месяц</button>
+        <button data-v="0">всё</button>
+      </div>
+      <input id="histSearch" class="search" placeholder="Поиск: имя, MAC, адрес, домен…" autocomplete="off">
+    </div>
+    <div id="history" class="hist"></div>
+  </section>
+
+  <section class="card span2" id="secLog" data-view="log">
+    <h2>Журнал</h2>
+    <div id="events" class="events"></div>
+  </section>
+
+  <section class="card span2" id="secSettings" data-view="settings">
+    <h2>Настройки</h2>
+    <div class="sets">
+      <div class="setbox" id="setRouters">
+        <h3>Роутер и Wi‑Fi</h3>
+        <p class="hint">Имя своей Wi‑Fi сети (несколько — через запятую): по нему дозор следит за шифрованием и двойниками. Пароль хранится только на этом ПК.</p>
+        <div id="routers"></div>
+      </div>
+
+      <div class="setbox">
+        <h3>Telegram</h3>
+        <p class="hint">Тревоги и утренняя сводка — в твой чат. Годится тот же бот, что у роутера.</p>
+        <label class="chk"><input type="checkbox" id="tgOn"> присылать в Telegram</label>
+        <label>Токен бота <input id="tgToken" type="password" autocomplete="off" placeholder="не задан"></label>
+        <label>Chat ID <input id="tgChat" autocomplete="off" placeholder="напр. 123456789"></label>
+        <div class="setrow"><button id="tgSave" class="primary">Сохранить</button><button id="tgTest">Проверить</button>
+          <button id="tgClear" class="ghost">Стереть токен</button></div>
+        <p class="hint">Отчёты роутера в Telegram — на вкладке <a href="#secBots">Роутер → Отчёты роутера</a>.</p>
+      </div>
+
+      <div class="setbox">
+        <h3>Защита роутера</h3>
+        <p class="hint">Вход на роутер — по SSH-ключу этого ПК, только чтение. Пароль не нужен.</p>
+        <label class="chk"><input type="checkbox" id="rtOn"> читать роутер</label>
+        <label>Адрес роутера <input id="rtHost" autocomplete="off" placeholder="пусто — шлюз текущей сети"></label>
+        <label>Пользователь <input id="rtUser" autocomplete="off" placeholder="root"></label>
+        <div class="setrow"><button id="rtSave" class="primary">Сохранить</button><button id="rtTest">Проверить связь</button></div>
+        <div id="rtMsg" class="setmsg"></div>
+      </div>
+
+      <div class="setbox">
+        <h3>Правила защиты</h3>
+        <p class="hint">О чём поднимать тревогу в журнале и Telegram. Правило для одного устройства задаётся в списке устройств.</p>
+        <label class="chk"><input type="checkbox" data-rule="new_device"> незнакомое устройство в сети</label>
+        <label class="chk"><input type="checkbox" data-rule="risky_port"> у устройства открылся опасный порт</label>
+        <label class="chk"><input type="checkbox" data-rule="weak_wifi"> Wi‑Fi: слабое шифрование, двойник сети</label>
+        <label class="chk"><input type="checkbox" data-rule="pc"> этот ПК: брандмауэр, опасные службы, антивирус</label>
+        <label class="chk"><input type="checkbox" data-rule="router"> роутер: sing-box, DNS, память, отчёт безопасности</label>
+        <label class="chk"><input type="checkbox" data-rule="routing"> маршрутизация: секции и живые пути</label>
+        <label class="chk"><input type="checkbox" data-rule="internet"> интернет и обход блокировок</label>
+        <label class="chk"><input type="checkbox" data-rule="finds"> находки: новые устройства, порты, соединения, маячки (раз в минуту одним сообщением)</label>
+        <label class="chk"><input type="checkbox" data-rule="finds_wifi"> …и новые Wi‑Fi точки рядом (их бывает много)</label>
+      </div>
+
+      <div class="setbox">
+        <h3>Ночной дозор</h3>
+        <label class="chk"><input type="checkbox" id="wOn"> дозор включён</label>
+        <label class="chk"><input type="checkbox" id="wAwake"> не давать ПК заснуть, пока дозор включён</label>
+        <label>Проверять каждые, мин <input id="wInt" type="number" min="1" max="60"></label>
+        <label>Утренняя сводка в Telegram, час (−1 — не слать) <input id="wHour" type="number" min="-1" max="23"></label>
+        <label>Не сообщать о (через запятую) <input id="wIgnore" autocomplete="off" placeholder="часть названия проверки"></label>
+        <div class="setrow"><button id="wSave" class="primary">Сохранить</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <a href="#top" data-top>↑ наверх</a>
+</footer>
+
+<div id="achPop" class="achpop"></div>
+<div id="ceremony" class="ceremony hidden">
+  <canvas id="confetti"></canvas>
+  <div class="cer-box">
+    <div class="rays"></div>
+    <div id="cerKicker" class="cer-kicker">Новый чин</div>
+    <div id="cerRune" class="cer-rune">ᚠ</div>
+    <div id="cerNorse" class="cer-norse"></div>
+    <div id="cerTitle" class="cer-title"></div>
+    <div id="cerFlavor" class="cer-flavor"></div>
+    <div id="cerList" class="cer-list"></div>
+    <button id="cerOk" class="primary">Скол! ⚔</button>
+  </div>
+</div>
+
+<script src="/web/app.js"></script>
+</body>
+</html>
