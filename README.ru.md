@@ -134,9 +134,9 @@ Telnet на пылесосе, ADB на телевизоре, двойник до
 
 ### На экране телефона
 
-![Обзор на телефоне](docs/screenshots/mobile-overview.png)
-![Слежка на телефоне](docs/screenshots/mobile-surveillance.png)
-![Маршруты на телефоне](docs/screenshots/mobile-routing.png)
+| Обзор | Слежка | Маршруты |
+|---|---|---|
+| ![Обзор на телефоне](docs/screenshots/mobile-overview.png) | ![Слежка на телефоне](docs/screenshots/mobile-surveillance.png) | ![Маршруты на телефоне](docs/screenshots/mobile-routing.png) |
 
 ## Что нужно
 

@@ -134,9 +134,9 @@ and the night watch.
 
 ### On a phone screen
 
-![Overview on a phone](docs/screenshots/mobile-overview.png)
-![Surveillance on a phone](docs/screenshots/mobile-surveillance.png)
-![Routing on a phone](docs/screenshots/mobile-routing.png)
+| Overview | Surveillance | Routing |
+|---|---|---|
+| ![Overview on a phone](docs/screenshots/mobile-overview.png) | ![Surveillance on a phone](docs/screenshots/mobile-surveillance.png) | ![Routing on a phone](docs/screenshots/mobile-routing.png) |
 
 ## What you need
 
